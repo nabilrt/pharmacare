@@ -1,0 +1,191 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views';
+
+/* ==========================================================================
+   PharmaCare design system — Clean White + Medical Blue
+   Palette: medical blue (brand), white / slate neutrals, amber (warnings), red (danger).
+   Type: Fraunces (display serif, EN) · Inter (body, EN) ·
+         Noto Serif Bengali (display, BN) · Hind Siliguri (body, BN)
+   ========================================================================== */
+
+@theme {
+    --font-sans: 'Inter', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-serif: 'Fraunces', 'Noto Serif Bengali', Georgia, 'Times New Roman', serif;
+    --font-bangla: 'Hind Siliguri', 'Noto Serif Bengali', sans-serif;
+
+    /* Brand — deep medical blue */
+    --color-brand-50: #eef2fb;
+    --color-brand-100: #d6e0f5;
+    --color-brand-200: #adc1ea;
+    --color-brand-300: #7d9cdb;
+    --color-brand-400: #4d72c8;
+    --color-brand-500: #2f52b0;
+    --color-brand-600: #1e3a8a;
+    --color-brand-700: #182f6e;
+    --color-brand-800: #142555;
+    --color-brand-900: #101d42;
+    --color-brand-950: #0a1330;
+
+    /* Neutrals — white / cool slate (kept as `cream-*` tokens for compatibility) */
+    --color-cream-50: #f8fafc;
+    --color-cream-100: #f1f5f9;
+    --color-cream-200: #e2e8f0;
+    --color-cream-300: #cbd5e1;
+    --color-cream-400: #94a3b8;
+
+    /* Amber — warning states (low stock / near expiry) */
+    --color-amber-accent: #d97706;
+    --color-amber-soft: #fef3c7;
+
+    /* Red — destructive / dues / danger */
+    --color-clay-400: #f87171;
+    --color-clay-500: #ef4444;
+    --color-clay-600: #dc2626;
+
+    --radius-card: 1rem;
+    --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.16);
+    --shadow-lift: 0 2px 4px rgba(15, 23, 42, 0.06), 0 18px 40px -18px rgba(15, 23, 42, 0.24);
+}
+
+/* ---- Base ---------------------------------------------------------------- */
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+    body {
+        background-color: #ffffff;
+        color: #0f172a;
+        /* faint cool wash */
+        background-image:
+            radial-gradient(circle at 12% 18%, rgba(30, 58, 138, 0.04) 0, transparent 42%),
+            radial-gradient(circle at 88% 8%, rgba(47, 82, 176, 0.045) 0, transparent 40%);
+        background-attachment: fixed;
+    }
+    :lang(bn),
+    .lang-bn {
+        font-family: var(--font-bangla);
+    }
+    h1, h2, h3, .font-display {
+        font-family: var(--font-serif);
+        letter-spacing: -0.01em;
+    }
+    :lang(bn) h1, :lang(bn) h2, :lang(bn) h3,
+    .lang-bn h1, .lang-bn h2, .lang-bn h3 {
+        font-family: 'Noto Serif Bengali', var(--font-serif);
+        letter-spacing: 0;
+    }
+    ::selection {
+        background: var(--color-brand-200);
+        color: var(--color-brand-900);
+    }
+    /* Custom slim scrollbar */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb {
+        background: var(--color-cream-300);
+        border-radius: 999px;
+        border: 2px solid #ffffff;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--color-cream-400); }
+}
+
+/* ---- Reusable component classes ----------------------------------------- */
+@layer components {
+    .card {
+        background: #fff;
+        border: 1px solid var(--color-cream-200);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-soft);
+    }
+    .card-lift {
+        transition: transform .25s cubic-bezier(.2,.7,.3,1), box-shadow .25s ease;
+    }
+    .card-lift:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-lift);
+    }
+
+    /* Buttons */
+    .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+        padding: .625rem 1.1rem; border-radius: .7rem; font-weight: 600; font-size: .9rem;
+        line-height: 1; cursor: pointer; transition: all .18s ease; white-space: nowrap;
+        border: 1px solid transparent;
+    }
+    .btn-primary {
+        background: linear-gradient(180deg, var(--color-brand-500), var(--color-brand-600));
+        color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.15) inset, var(--shadow-soft);
+    }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); filter: brightness(.97); }
+    .btn-ghost {
+        background: #fff; color: var(--color-brand-700); border-color: var(--color-cream-300);
+    }
+    .btn-ghost:hover { background: var(--color-cream-100); border-color: var(--color-cream-400); }
+    .btn-amber {
+        background: linear-gradient(180deg, #f59e0b, var(--color-amber-accent)); color: #fff;
+    }
+    .btn-amber:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .btn-danger { background: var(--color-clay-500); color: #fff; }
+    .btn-danger:hover { background: var(--color-clay-600); }
+    .btn-sm { padding: .4rem .75rem; font-size: .8rem; border-radius: .55rem; }
+
+    /* Inputs */
+    .field {
+        width: 100%; padding: .625rem .85rem; border-radius: .65rem;
+        border: 1px solid var(--color-cream-300); background: #fff; font-size: .9rem;
+        color: #0f172a; transition: border-color .15s, box-shadow .15s;
+    }
+    .field:focus {
+        outline: none; border-color: var(--color-brand-400);
+        box-shadow: 0 0 0 3px rgba(30,58,138,.18);
+    }
+    .field::placeholder { color: #94a3b8; }
+    .label { display:block; font-size:.8rem; font-weight:600; color: var(--color-brand-700); margin-bottom:.35rem; }
+
+    /* Badges / pills */
+    .badge {
+        display:inline-flex; align-items:center; gap:.3rem; padding:.2rem .6rem;
+        border-radius:999px; font-size:.72rem; font-weight:600; line-height:1.2;
+    }
+    .badge-green { background: var(--color-brand-100); color: var(--color-brand-700); }
+    .badge-amber { background: var(--color-amber-soft); color: #92400e; }
+    .badge-clay  { background: #fee2e2; color: var(--color-clay-600); }
+    .badge-gray  { background: var(--color-cream-200); color: #475569; }
+
+    /* Sidebar nav item */
+    .nav-item {
+        display:flex; align-items:center; gap:.75rem; padding:.6rem .8rem; border-radius:.7rem;
+        color: var(--color-cream-100); font-weight:500; font-size:.92rem; transition: all .15s;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.08); color:#fff; }
+    .nav-item.active {
+        background: linear-gradient(90deg, rgba(125,156,219,.30), rgba(255,255,255,.06));
+        color:#fff; box-shadow: inset 3px 0 0 var(--color-brand-300);
+    }
+
+    /* Table shell */
+    .tbl { width:100%; border-collapse:separate; border-spacing:0; }
+    .tbl thead th {
+        text-align:left; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase;
+        color:#64748b; font-weight:700; padding:.7rem .9rem; border-bottom:1px solid var(--color-cream-200);
+        background: var(--color-cream-50);
+    }
+    .tbl tbody td { padding:.7rem .9rem; border-bottom:1px solid var(--color-cream-100); font-size:.88rem; }
+    .tbl tbody tr:hover td { background: var(--color-cream-50); }
+
+    .stat-tile { position:relative; overflow:hidden; }
+    .stat-tile::after {
+        content:''; position:absolute; right:-20px; top:-20px; width:90px; height:90px;
+        border-radius:50%; background: currentColor; opacity:.06;
+    }
+}
+
+@layer utilities {
+    .font-numeric { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+    .animate-rise { animation: rise .5s cubic-bezier(.2,.7,.3,1) both; }
+    @keyframes rise { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform:none; } }
+}

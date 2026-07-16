@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Customer extends Model
+{
+    protected $fillable = [
+        'name', 'phone', 'email', 'address', 'due_balance', 'is_active',
+    ];
+
+    protected $casts = [
+        'due_balance' => 'decimal:2',
+        'is_active' => 'boolean',
+    ];
+
+    public function sales()
+    {
+        return $this->hasMany(Sale::class);
+    }
+}
