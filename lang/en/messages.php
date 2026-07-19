@@ -247,8 +247,10 @@ return [
     'pos' => [
         'title' => 'Point of Sale',
         'scan_or_search' => 'Scan barcode or search medicine…',
+        'search_only' => 'Search medicine by name, generic or brand…',
+        'search_hint' => 'Type a name and press Enter to add the match.',
         'cart' => 'Cart',
-        'empty_cart' => 'Cart is empty — scan or search to add items.',
+        'empty_cart' => 'Cart is empty — search to add items.',
         'customer' => 'Customer',
         'walk_in' => 'Walk-in Customer',
         'payment' => 'Payment',

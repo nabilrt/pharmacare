@@ -83,3 +83,19 @@ if (! function_exists('is_bangla')) {
         return app()->getLocale() === 'bn';
     }
 }
+
+if (! function_exists('barcode_enabled')) {
+    /** Barcode scanner hardware support — off unless the pharmacy turns it on. */
+    function barcode_enabled(): bool
+    {
+        return setting('barcode_enabled') === '1';
+    }
+}
+
+if (! function_exists('cash_drawer_enabled')) {
+    /** Cash drawer hardware support — off unless the pharmacy turns it on. */
+    function cash_drawer_enabled(): bool
+    {
+        return setting('cash_drawer_enabled') === '1';
+    }
+}

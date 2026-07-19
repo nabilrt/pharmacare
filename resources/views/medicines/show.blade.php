@@ -58,7 +58,7 @@
             <p class="text-sm text-brand-500/80 mt-4"><span class="font-semibold text-brand-700">{{ __('messages.medicines.package') }}:</span> {{ $medicine->package_container }}</p>
         @endif
 
-        @if ($medicine->barcode)
+        @if (barcode_enabled() && $medicine->barcode)
             <div class="flex items-center gap-3 mt-4 p-3 rounded-xl bg-cream-50 border border-cream-200 w-fit">
                 <x-icon name="barcode" class="w-6 h-6 text-brand-700" />
                 <div>

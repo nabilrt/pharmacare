@@ -13,6 +13,7 @@
         saleUrl: '{{ route('pos.sale') }}',
         drawerUrl: '{{ route('pos.drawer') }}',
         drawerEnabled: {{ $drawerEnabled ? 'true' : 'false' }},
+        barcodeEnabled: {{ $barcodeEnabled ? 'true' : 'false' }},
         vat: {{ (float) setting('vat_percent', 0) }},
         currency: '{{ currency_symbol() }}',
      })">
@@ -20,22 +21,26 @@
 
         {{-- LEFT: scan + search + results --}}
         <div class="lg:col-span-3 space-y-4">
-            {{-- Scanner input --}}
+            {{-- Search / scanner input --}}
             <div class="card p-4">
                 <div class="flex items-center gap-2 mb-2">
-                    <span class="badge badge-green"><x-icon name="scan" class="w-3.5 h-3.5" /> {{ __('messages.pos.scanner_ready') }}</span>
-                    @if ($barcodeEnabled)<span class="text-xs text-brand-500/60">{{ __('messages.settings.barcode_help') }}</span>@endif
+                    @if ($barcodeEnabled)
+                        <span class="badge badge-green"><x-icon name="scan" class="w-3.5 h-3.5" /> {{ __('messages.pos.scanner_ready') }}</span>
+                        <span class="text-xs text-brand-500/60">{{ __('messages.settings.barcode_help') }}</span>
+                    @else
+                        <span class="text-xs text-brand-500/60">{{ __('messages.pos.search_hint') }}</span>
+                    @endif
                 </div>
                 <div class="relative">
-                    <x-icon name="barcode" class="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-brand-500" />
+                    <x-icon name="{{ $barcodeEnabled ? 'barcode' : 'search' }}" class="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-brand-500" />
                     <input x-ref="scan" x-model="query"
                            @keydown.enter.prevent="handleEnter()"
                            @input.debounce.250ms="query.length && !isBarcode(query) ? search() : null"
                            type="text" class="field pl-11 text-lg !py-3"
-                           placeholder="{{ __('messages.pos.scan_or_search') }}" autocomplete="off" autofocus>
+                           placeholder="{{ $barcodeEnabled ? __('messages.pos.scan_or_search') : __('messages.pos.search_only') }}" autocomplete="off" autofocus>
                     <span x-show="loading" x-cloak class="absolute right-3 top-1/2 -translate-y-1/2 text-brand-400 text-sm">{{ __('messages.common.loading') }}</span>
                 </div>
-                <p x-show="notFound" x-cloak class="mt-2 text-sm text-clay-600">{{ __('messages.pos.not_found') }}</p>
+                <p x-show="notFound" x-cloak class="mt-2 text-sm text-clay-600">{{ $barcodeEnabled ? __('messages.pos.not_found') : __('messages.common.no_results') }}</p>
             </div>
 
             {{-- Results grid --}}
@@ -62,7 +67,11 @@
             </div>
 
             <div x-show="!results.length && !query" class="card">
-                <x-empty-state icon="scan" :title="__('messages.pos.scan_or_search')" :message="__('messages.settings.barcode_help')" />
+                @if ($barcodeEnabled)
+                    <x-empty-state icon="scan" :title="__('messages.pos.scan_or_search')" :message="__('messages.settings.barcode_help')" />
+                @else
+                    <x-empty-state icon="search" :title="__('messages.pos.search_only')" :message="__('messages.pos.search_hint')" />
+                @endif
             </div>
         </div>
 
@@ -189,7 +198,8 @@
 
             init() { this.$nextTick(() => this.$refs.scan?.focus()); },
 
-            isBarcode(q) { return /^\d{6,}$/.test(q.trim()); },
+            // With the scanner off, a numeric query is just a normal search term.
+            isBarcode(q) { return cfg.barcodeEnabled && /^\d{6,}$/.test(q.trim()); },
 
             async handleEnter() {
                 const q = this.query.trim();

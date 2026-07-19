@@ -26,9 +26,9 @@ class SettingSeeder extends Seeder
             'invoice_footer' => 'Thank you for your purchase. Get well soon!',
             'invoice_footer_bn' => 'কেনাকাটার জন্য ধন্যবাদ। সুস্থ থাকুন!',
 
-            // Hardware / devices
-            'barcode_enabled' => '1',
-            'cash_drawer_enabled' => '1',
+            // Hardware / devices — off by default; most pharmacies run without them.
+            'barcode_enabled' => '0',
+            'cash_drawer_enabled' => '0',
             'drawer_printer_ip' => '',       // e.g. 192.168.0.100 (network receipt printer)
             'drawer_printer_port' => '9100',  // ESC/POS raw port
         ];

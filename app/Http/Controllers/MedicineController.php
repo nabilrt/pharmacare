@@ -57,8 +57,8 @@ class MedicineController extends Controller
             ->search($term)
             ->limit(20);
 
-        // Direct barcode hit takes priority.
-        if ($term !== '' && preg_match('/^\d{6,}$/', $term)) {
+        // Direct barcode hit takes priority (only when the scanner is enabled).
+        if (barcode_enabled() && $term !== '' && preg_match('/^\d{6,}$/', $term)) {
             $exact = (clone $query)->where('barcode', $term)->first();
             if ($exact) {
                 return response()->json([$this->pickerRow($exact)]);
@@ -78,6 +78,10 @@ class MedicineController extends Controller
     /** Look up a single medicine by exact barcode (POS scanner). */
     public function barcode(Request $request)
     {
+        if (! barcode_enabled()) {
+            return response()->json(['found' => false, 'disabled' => true], 404);
+        }
+
         $code = trim((string) $request->input('code'));
         $medicine = Medicine::with('generic:id,name')
             ->withSum('batches as stock_qty', 'quantity')
@@ -194,7 +198,7 @@ class MedicineController extends Controller
             )->id;
         }
 
-        return [
+        $payload = [
             'brand_name' => $data['brand_name'],
             'slug' => Str::slug($data['brand_name']),
             'type' => $data['type'],
@@ -205,7 +209,14 @@ class MedicineController extends Controller
             'unit_price' => $data['unit_price'],
             'package_container' => $data['package_container'] ?? null,
             'package_size' => $data['package_size'] ?? null,
-            'barcode' => $data['barcode'] ?? null,
         ];
+
+        // The barcode field is hidden while the scanner is off — leave stored
+        // codes untouched instead of blanking them on every save.
+        if (barcode_enabled()) {
+            $payload['barcode'] = $data['barcode'] ?? null;
+        }
+
+        return $payload;
     }
 }

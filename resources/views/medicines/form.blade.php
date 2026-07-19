@@ -66,11 +66,13 @@
                 <label class="label">{{ __('messages.medicines.package_size') }}</label>
                 <input name="package_size" value="{{ old('package_size', $medicine->package_size) }}" class="field" placeholder="10 x 10">
             </div>
-            <div>
-                <label class="label">{{ __('messages.medicines.barcode') }}</label>
-                <input name="barcode" value="{{ old('barcode', $medicine->barcode) }}" class="field font-numeric" placeholder="EAN-13">
-                @error('barcode')<p class="mt-1 text-sm text-clay-600">{{ $message }}</p>@enderror
-            </div>
+            @if (barcode_enabled())
+                <div>
+                    <label class="label">{{ __('messages.medicines.barcode') }}</label>
+                    <input name="barcode" value="{{ old('barcode', $medicine->barcode) }}" class="field font-numeric" placeholder="EAN-13">
+                    @error('barcode')<p class="mt-1 text-sm text-clay-600">{{ $message }}</p>@enderror
+                </div>
+            @endif
         </div>
 
         <div>

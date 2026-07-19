@@ -4,7 +4,7 @@
 
 @section('content')
 @php $s = fn($k, $d='') => $settings[$k] ?? $d; @endphp
-<div class="max-w-4xl mx-auto space-y-5" x-data="{ tab: 'general' }">
+<div class="max-w-4xl mx-auto space-y-5" x-data="{ tab: 'general', drawer: {{ $s('cash_drawer_enabled') === '1' ? 'true' : 'false' }} }">
     <x-page-header :title="__('messages.settings.title')" :subtitle="__('messages.settings.subtitle')" />
 
     <div class="flex items-center gap-1.5 flex-wrap">
@@ -89,6 +89,12 @@
 
         {{-- HARDWARE --}}
         <div x-show="tab === 'hardware'" x-cloak class="space-y-5">
+            <p class="text-sm text-brand-500/70">
+                {{ is_bangla()
+                    ? 'এই ডিভাইসগুলো ঐচ্ছিক। বন্ধ থাকলে বিক্রয় কেন্দ্রে শুধু নাম দিয়ে ঔষধ খুঁজে বিক্রয় করা যাবে — কোনো হার্ডওয়্যার লাগবে না।'
+                    : 'These devices are optional. With them off, the POS works purely by name search and no hardware is required.' }}
+            </p>
+
             <label class="flex items-start gap-3 p-4 rounded-xl bg-cream-50 border border-cream-200 cursor-pointer">
                 <input type="checkbox" name="barcode_enabled" value="1" @checked($s('barcode_enabled')==='1') class="mt-0.5 rounded border-cream-400 text-brand-500 focus:ring-brand-400 w-5 h-5">
                 <span>
@@ -98,14 +104,14 @@
             </label>
 
             <label class="flex items-start gap-3 p-4 rounded-xl bg-cream-50 border border-cream-200 cursor-pointer">
-                <input type="checkbox" name="cash_drawer_enabled" value="1" @checked($s('cash_drawer_enabled')==='1') class="mt-0.5 rounded border-cream-400 text-brand-500 focus:ring-brand-400 w-5 h-5">
+                <input type="checkbox" name="cash_drawer_enabled" value="1" x-model="drawer" @checked($s('cash_drawer_enabled')==='1') class="mt-0.5 rounded border-cream-400 text-brand-500 focus:ring-brand-400 w-5 h-5">
                 <span>
                     <span class="block font-semibold text-brand-800">{{ __('messages.settings.cash_drawer_enabled') }}</span>
                     <span class="block text-sm text-brand-500/70">{{ __('messages.settings.drawer_help') }}</span>
                 </span>
             </label>
 
-            <div class="grid sm:grid-cols-2 gap-4">
+            <div class="grid sm:grid-cols-2 gap-4" x-show="drawer" x-cloak>
                 <div>
                     <label class="label">{{ __('messages.settings.drawer_printer_ip') }}</label>
                     <input name="drawer_printer_ip" value="{{ $s('drawer_printer_ip') }}" class="field font-numeric" placeholder="192.168.0.100">
@@ -115,7 +121,7 @@
                     <input name="drawer_printer_port" type="number" value="{{ $s('drawer_printer_port', '9100') }}" class="field font-numeric">
                 </div>
             </div>
-            <p class="text-xs text-brand-500/60 flex items-start gap-2">
+            <p class="text-xs text-brand-500/60 flex items-start gap-2" x-show="drawer" x-cloak>
                 <x-icon name="alert" class="w-4 h-4 shrink-0 mt-0.5" />
                 {{ is_bangla()
                     ? 'নেটওয়ার্ক রসিদ প্রিন্টার সংযুক্ত থাকলে ও ড্রয়ার এর RJ11 পোর্টে যুক্ত থাকলে এই সেটিং কাজ করবে। আইপি খালি থাকলে ব্রাউজারের প্রিন্ট ডায়ালগ ব্যবহার হবে।'
